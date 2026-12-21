@@ -1,6 +1,6 @@
 # Math LaTeX Toolkit
 
-[Tiếng Việt](README.vi.md) · [Runnable example](examples/worksheet.mjs) · [MIT](LICENSE)
+[Tiếng Việt](README.vi.md) · [Download v0.1.1](https://github.com/huongnamvuphuong-cloud/math-latex-toolkit/releases/tag/v0.1.1) · [Changelog](https://github.com/huongnamvuphuong-cloud/math-latex-toolkit/blob/v0.1.1/CHANGELOG.md) · [Runnable example](https://github.com/huongnamvuphuong-cloud/math-latex-toolkit/blob/v0.1.1/examples/worksheet.mjs) · [MIT](LICENSE)
 
 TypeScript utilities for preparing math worksheets. Remove formatting from prose, keep equations editable as TeX, and preview the result with KaTeX. All processing runs locally.
 
@@ -9,12 +9,17 @@ TypeScript utilities for preparing math worksheets. Remove formatting from prose
 | Copied from Markdown | `**Góc** \(\widehat{ABC}\) và cung $\overarc{AB}$.` |
 | Ready for a TeX importer | `Góc $\widehat{ABC}$ và cung $\wideparen{AB}$.` |
 
+## Which library fits my worksheet?
+
+- **Math LaTeX Toolkit** can change notation. Given `\((x+1)^2\)`, `toWordText` returns `$\left(x+1\right)^2$` by default. Use it for TeX import or a KaTeX preview.
+- **[TeX Markup Cleaner](https://github.com/huongnamvuphuong-cloud/tex-markup-cleaner)** is an independent .NET 8 library and UTF-8 CLI. It removes markup from prose and keeps `\((x+1)^2\)` exactly as written. Choose it when the source delimiters must survive.
+
 ## Try it locally
 
 Use Git, Node.js 22.12 or later, and npm.
 
 ```sh
-git clone https://github.com/huongnamvuphuong-cloud/math-latex-toolkit.git
+git clone --branch v0.1.1 --depth 1 https://github.com/huongnamvuphuong-cloud/math-latex-toolkit.git
 cd math-latex-toolkit
 npm ci
 npm test
@@ -23,11 +28,21 @@ npm run example
 
 ## Use in an ESM project
 
-Install the tagged source directly from GitHub. Allow npm to run the `prepare` script to compile TypeScript.
+Choose one installation method. Both use Node.js 22.12 or later.
+
+**Prebuilt package** · Download `math-latex-toolkit-0.1.1.tgz` from [GitHub Releases](https://github.com/huongnamvuphuong-cloud/math-latex-toolkit/releases/tag/v0.1.1) into your project directory. The archive includes JavaScript and TypeScript declarations. npm resolves KaTeX as a dependency.
 
 ```sh
-npm install "git+https://github.com/huongnamvuphuong-cloud/math-latex-toolkit.git#v0.1.0"
+npm install ./math-latex-toolkit-0.1.1.tgz
 ```
+
+**From Git** · Allow npm to run the `prepare` script to compile TypeScript from the tag.
+
+```sh
+npm install "git+https://github.com/huongnamvuphuong-cloud/math-latex-toolkit.git#v0.1.1"
+```
+
+Save the example as `worksheet.mjs` and run `node worksheet.mjs`.
 
 ```js
 import { normalizeMath, toWordText } from "@huongnamvuphuong-cloud/math-latex-toolkit";
@@ -62,6 +77,19 @@ Load `katex/dist/katex.min.css` and its fonts in the page displaying the preview
 - `removeEmptyAccents` defaults to `false`. Enable it for stray empty hats or arcs next to meaningful symbols. A lone `$\hat{}$` in a paragraph stays visible for review.
 - `geometrySimilarity` defaults to `false`. Use it only for geometry material that needs `\backsim`. The default keeps probability notation such as `X \sim N(0,1)` intact.
 
+### Flag an unfinished formula
+
+Check for `incomplete` before exporting to a document. This identifies an unmatched opening delimiter or literal block. It does not validate the math inside a complete pair.
+
+```js
+import { splitMath } from "@huongnamvuphuong-cloud/math-latex-toolkit";
+
+const source = String.raw`Đã biết $x=4$. Tìm \(y`;
+const incomplete = splitMath(source).filter(span => span.kind === "incomplete");
+console.log(incomplete.map(span => span.raw).join("\n"));
+// \(y
+```
+
 ### Scope and limits
 
 The scanner understands `$…$`, `$$…$$`, `\(…\)`, `\[…\]` and common math environments including `align` and `cases`. Escape a currency dollar as `\$`. Backtick code, `verbatim` and `tikzpicture` blocks are treated as literals. Custom macros and nested environments of the same name may need manual review.
@@ -70,6 +98,6 @@ The preview approximates `\wideparen` with `\overset{\frown}`. Export keeps the 
 
 ## Contributing
 
-[Open an issue](https://github.com/huongnamvuphuong-cloud/math-latex-toolkit/issues) in English or Vietnamese with a small invented example, the expected result and the actual result. Leave student names and private worksheets out of reports. For a change, add a regression case in [tests](tests/) and run `npm test`.
+[Open an issue](https://github.com/huongnamvuphuong-cloud/math-latex-toolkit/issues) in English or Vietnamese with a small invented example, the expected result and the actual result. Leave student names and private worksheets out of reports. For a change, add a regression case in [tests](https://github.com/huongnamvuphuong-cloud/math-latex-toolkit/tree/v0.1.1/tests) and run `npm test`.
 
 [MIT license](LICENSE)
