@@ -1,0 +1,40 @@
+{
+  "name": "@huongnamvuphuong-cloud/math-latex-toolkit",
+  "version": "0.1.0",
+  "description": "Normalize math notation, clean worksheet text and preview LaTeX with KaTeX.",
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/huongnamvuphuong-cloud/math-latex-toolkit.git"
+  },
+  "files": [
+    "dist",
+    "README.vi.md"
+  ],
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./preview": {
+      "types": "./dist/preview.d.ts",
+      "import": "./dist/preview.js"
+    }
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "test": "npm run build && node --test",
+    "example": "node examples/worksheet.mjs",
+    "prepare": "npm run build"
+  },
+  "dependencies": {
+    "katex": "0.19.1"
+  },
+  "devDependencies": {
+    "typescript": "5.9.3"
+  }
+}
